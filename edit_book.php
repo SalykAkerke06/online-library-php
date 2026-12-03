@@ -1,7 +1,16 @@
 
 <?php
-require_once 'auth_check.php';
+session_start();
 require_once 'db.php';
+
+if (
+    !isset($_SESSION['user_id']) ||
+    !isset($_SESSION['role']) ||
+    $_SESSION['role'] !== 'admin'
+) {
+    header("Location: login.php");
+    exit;
+}
 
 $error = "";
 

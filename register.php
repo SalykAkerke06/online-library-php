@@ -1,7 +1,9 @@
+
 <?php
 require_once 'db.php';
 
 $message = '';
+$success = false;
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
@@ -11,20 +13,28 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if (!empty($username) && !empty($email) && !empty($password)) {
 
-        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+        $check = $pdo->prepare("SELECT id FROM users WHERE email = ?");
+        $check->execute([$email]);
 
-        $sql = "INSERT INTO users (username, email, password)
-                VALUES (:username, :email, :password)";
+        if ($check->fetch()) {
+            $message = "Бұл Email бұрын тіркелген!";
+        } else {
+            $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
-        $stmt = $pdo->prepare($sql);
+            $sql = "INSERT INTO users (username, email, password)
+                    VALUES (:username, :email, :password)";
 
-        $stmt->execute([
-            ':username' => $username,
-            ':email' => $email,
-            ':password' => $hashedPassword
-        ]);
+            $stmt = $pdo->prepare($sql);
 
-        $message = "Тіркелу сәтті аяқталды!";
+            $stmt->execute([
+                ':username' => $username,
+                ':email' => $email,
+                ':password' => $hashedPassword
+            ]);
+
+            $message = "Тіркелу сәтті аяқталды!";
+            $success = true;
+        }
 
     } else {
         $message = "Барлық өрісті толтырыңыз!";
@@ -36,26 +46,100 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <html lang="kk">
 <head>
     <meta charset="UTF-8">
-    <title>Тіркелу</title>
+    <title>Тіркелу | Онлайн кітапхана</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .register-container {
+            max-width: 430px;
+            margin: 60px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        .register-container h2 {
+            text-align: center;
+            color: #205c4b;
+            margin-bottom: 25px;
+        }
+
+        .register-container input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 14px;
+            margin-bottom: 18px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .register-container button {
+            width: 100%;
+            padding: 14px;
+            background: #205c4b;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .register-container button:hover {
+            background: #174638;
+        }
+
+        .register-message {
+            text-align: center;
+            margin-top: 18px;
+            color: #205c4b;
+        }
+    </style>
 </head>
+
 <body>
 
-<h2>Пайдаланушыны тіркеу</h2>
+<?php include 'header.php'; ?>
 
-<form method="POST">
-    <input type="text" name="username" placeholder="Атыңыз" required>
-    <br><br>
+<div class="register-container">
 
-    <input type="email" name="email" placeholder="Email" required>
-    <br><br>
+    <h2>Пайдаланушыны тіркеу</h2>
 
-    <input type="password" name="password" placeholder="Құпиясөз" required>
-    <br><br>
+    <form method="POST">
 
-    <button type="submit">Тіркелу</button>
-</form>
+        <input
+            type="text"
+            name="username"
+            placeholder="Атыңыз"
+            required
+        >
 
-<p><?php echo $message; ?></p>
+        <input
+            type="email"
+            name="email"
+            placeholder="Email"
+            required
+        >
+
+        <input
+            type="password"
+            name="password"
+            placeholder="Құпиясөз"
+            required
+        >
+
+        <button type="submit">Тіркелу</button>
+
+    </form>
+
+    <?php if ($message): ?>
+        <p class="register-message">
+            <?= htmlspecialchars($message) ?>
+        </p>
+    <?php endif; ?>
+
+</div>
 
 </body>
 </html>

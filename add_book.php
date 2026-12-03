@@ -1,7 +1,17 @@
 
 <?php
-require_once 'auth_check.php';
+session_start();
 require_once 'db.php';
+
+// Тек әкімшіге рұқсат
+if (
+    !isset($_SESSION['user_id']) ||
+    !isset($_SESSION['role']) ||
+    $_SESSION['role'] !== 'admin'
+) {
+    header("Location: login.php");
+    exit;
+}
 
 $error = "";
 
@@ -28,7 +38,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             ':description' => $description
         ]);
 
-        header("Location: books.php");
+        header("Location: admin.php");
         exit;
     }
 }
@@ -40,18 +50,68 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <meta charset="UTF-8">
     <title>Кітап қосу</title>
     <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .add-container {
+            max-width: 550px;
+            margin: 50px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        .add-container h2 {
+            text-align: center;
+            color: #205c4b;
+            margin-bottom: 25px;
+        }
+
+        .add-container input,
+        .add-container textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            margin: 10px 0 18px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .add-container textarea {
+            min-height: 120px;
+        }
+
+        .add-container button {
+            width: 100%;
+            padding: 14px;
+            background: #205c4b;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .error {
+            color: #b3261e;
+            text-align: center;
+        }
+    </style>
 </head>
 
 <body>
 
 <?php include 'header.php'; ?>
 
-<main class="catalog-page">
+<div class="add-container">
 
     <h2>Жаңа кітап қосу</h2>
 
     <?php if ($error != ""): ?>
-        <p><?php echo htmlspecialchars($error); ?></p>
+        <p class="error">
+            <?= htmlspecialchars($error) ?>
+        </p>
     <?php endif; ?>
 
     <form method="POST">
@@ -59,33 +119,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <label>Кітап атауы:</label>
         <input type="text" name="title" required>
 
-        <br><br>
-
         <label>Автор:</label>
         <input type="text" name="author" required>
-
-        <br><br>
 
         <label>Жанры:</label>
         <input type="text" name="genre" required>
 
-        <br><br>
-
         <label>Сипаттамасы:</label>
         <textarea name="description"></textarea>
-
-        <br><br>
 
         <button type="submit">Кітапты сақтау</button>
 
     </form>
 
-    <br>
-    <a href="books.php">Кітаптарға оралу</a>
-
-</main>
-
-<?php include 'footer.php'; ?>
+</div>
 
 </body>
 </html>
